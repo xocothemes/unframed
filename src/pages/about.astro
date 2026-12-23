@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+import { about } from '@/config/about';
+import { siteConfig } from '@/config/site';
+import { strings } from '@/config/strings';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { getPhotos } from '@/lib/photos';
+import { breadcrumbSchema } from '@/lib/schema';
+
+const labels = strings.about;
+const portrait = about.portrait ? (await getPhotos()).find((photo) => photo.id === about.portrait) : undefined;
+
+const schema = breadcrumbSchema([
+  { name: siteConfig.name, href: '/' },
+  { name: labels.title, href: '/about/' },
+]);
+---
+
+<PageLayout title={labels.title} description={about.bio[0]} structuredData={schema}>
+  <article class="wrap page about">
+    <div class="about-text">
+      <h1 class="page-title">{labels.title}</h1>
+      <div class="page-copy">
+        {about.bio.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+
+      <div class="about-lists">
+        {about.lists.map((list) => (
+          <section>
+            <h2 class="page-label">{list.title}</h2>
+            <ul>
+              {list.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <section>
+          <h2 class="page-label">{labels.contact}</h2>
+          <ul>
+            <li>
+              <a class="link" href={`mailto:${siteConfig.email}`}>
+                {siteConfig.email}
+              </a>
+            </li>
+            <li>
+              <a class="link" href="/contact/">
+                {labels.message}
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    {portrait && (
+      <figure class="about-portrait">
+        <Image
+          src={portrait.data.src}
+          alt={portrait.data.alt}
+          widths={[480, 720, 960, 1280, 1600]}
+          sizes="(min-width: 1024px) 40vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+    )}
+  </article>
+</PageLayout>

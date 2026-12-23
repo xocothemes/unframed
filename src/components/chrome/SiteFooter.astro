@@ -1,0 +1,32 @@
+---
+import { siteConfig } from '@/config/site';
+import { strings } from '@/config/strings';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap site-footer-inner">
+    <p>
+      &copy; {year} {siteConfig.name}. {strings.footer.rights}
+    </p>
+
+    <ul class="site-footer-links">
+      {siteConfig.socials.map((social) => (
+        <li>
+          <a href={social.href} rel="me noopener">
+            {social.label}
+          </a>
+        </li>
+      ))}
+      <li>
+        <a href="/privacy/">{strings.footer.privacy}</a>
+      </li>
+      <li>
+        <button type="button" class="site-footer-toggle" data-theme-toggle>
+          {strings.nav.toDark}
+        </button>
+      </li>
+    </ul>
+  </div>
+</footer>

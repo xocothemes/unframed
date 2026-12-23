@@ -1,0 +1,73 @@
+---
+import { contact } from '@/config/contact';
+import { siteConfig } from '@/config/site';
+import { strings } from '@/config/strings';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { breadcrumbSchema } from '@/lib/schema';
+
+const action = contact.action.trim();
+/* Always rendered so the page can be seen as it will look; without an
+   endpoint the submit is disabled and says why. */
+const canSubmit = action.length > 0;
+const form = strings.forms;
+
+const schema = breadcrumbSchema([
+  { name: siteConfig.name, href: '/' },
+  { name: strings.contact.title, href: '/contact/' },
+]);
+---
+
+<PageLayout title={strings.contact.title} description={contact.intro} structuredData={schema}>
+  <div class="wrap page contact">
+    <div class="contact-text">
+      <h1 class="page-title">{strings.contact.title}</h1>
+      <p class="page-copy">{contact.intro}</p>
+
+      <dl class="contact-details">
+        <div>
+          <dt class="page-label">{strings.contact.email}</dt>
+          <dd>
+            <a class="link" href={`mailto:${siteConfig.email}`}>
+              {siteConfig.email}
+            </a>
+          </dd>
+        </div>
+        <div>
+          <dt class="page-label">{strings.contact.based}</dt>
+          <dd>{contact.location}</dd>
+        </div>
+        <div>
+          <dt class="page-label">{strings.contact.elsewhere}</dt>
+          {siteConfig.socials.map((social) => (
+            <dd>
+              <a class="link" href={social.href} rel="me noopener">
+                {social.label}
+              </a>
+            </dd>
+          ))}
+        </div>
+      </dl>
+    </div>
+
+    <form class="contact-form" action={canSubmit ? action : undefined} method={contact.method}>
+      <label class="field">
+        <span class="page-label">{form.name}</span>
+        <input type="text" name="name" autocomplete="name" required />
+      </label>
+      <label class="field">
+        <span class="page-label">{form.email}</span>
+        <input type="email" name="email" autocomplete="email" required />
+      </label>
+      <label class="field">
+        <span class="page-label">{form.message}</span>
+        <textarea name="message" rows="6" required></textarea>
+      </label>
+      <div class="contact-submit">
+        <button class="button" type="submit" disabled={!canSubmit}>
+          {form.send}
+        </button>
+        {!canSubmit && <p class="form-note">{form.unset}</p>}
+      </div>
+    </form>
+  </div>
+</PageLayout>

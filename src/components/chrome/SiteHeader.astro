@@ -1,0 +1,76 @@
+---
+import SiteMenu from '@/components/chrome/SiteMenu.astro';
+import Wordmark from '@/components/chrome/Wordmark.astro';
+import { primaryNavigation, siteConfig } from '@/config/site';
+import { strings } from '@/config/strings';
+import { isCurrentPath } from '@/lib/navigation';
+
+const path = Astro.url.pathname;
+---
+
+<header class="site-header" data-site-header>
+  <div class="wrap site-header-inner">
+    <a class="wordmark-link" href="/" aria-label={strings.nav.home(siteConfig.name)}>
+      <Wordmark />
+    </a>
+
+    {/* The middle of the header. */}
+    <slot />
+
+    <nav class="site-nav" aria-label={strings.nav.main}>
+      <ul>
+        {primaryNavigation.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isCurrentPath(path, item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <SiteMenu />
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+
+  if (header) {
+    let ticking = false;
+    let lastY = window.scrollY;
+
+    const update = () => {
+      const y = window.scrollY;
+      const past = y > header.offsetHeight;
+
+      if (y <= 8) {
+        header.classList.remove('is-pinned', 'is-hidden');
+      } else if (y < lastY && past) {
+        if (!header.classList.contains('is-pinned')) {
+          // Land hidden first, so the bar slides in rather than popping.
+          header.classList.add('is-pinned', 'is-hidden');
+          void header.getBoundingClientRect();
+        }
+        header.classList.remove('is-hidden');
+      } else if (y > lastY && past && !header.querySelector(':focus-visible, :active')) {
+        header.classList.add('is-hidden');
+      }
+
+      lastY = y;
+      ticking = false;
+    };
+
+    update();
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+  }
+</script>

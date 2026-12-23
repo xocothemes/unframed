@@ -1,0 +1,67 @@
+---
+import { siteConfig } from '@/config/site';
+import { strings } from '@/config/strings';
+
+/** A slider from large photographs to small ones, one stop per column count. */
+const tiers = siteConfig.grid.tiers;
+---
+
+<input
+  class="size-range"
+  type="range"
+  step="1"
+  aria-label={strings.grid.size.label}
+  data-size-control
+  data-tiers={JSON.stringify(tiers)}
+/>
+
+{/* Places the dot before the first paint. */}
+<script is:inline>
+  (() => {
+    const input = document.querySelector('[data-size-control]');
+    const tiers = JSON.parse(input.dataset.tiers);
+    const tier = tiers.filter(({ minWidth }) => window.innerWidth >= minWidth).pop() ?? tiers[0];
+    input.min = tier.min;
+    input.max = tier.max;
+    input.value = document.documentElement.style.getPropertyValue('--cols');
+  })();
+</script>
+
+<script>
+  import { strings } from '@/config/strings';
+  import { getCount, getRange, onCountChange, setCount } from '@/lib/columns';
+
+  const input = document.querySelector<HTMLInputElement>('[data-size-control]');
+
+  if (input) {
+    let dragging = false;
+
+    const paint = () => {
+      const { min, max } = getRange();
+      input.setAttribute('aria-valuetext', strings.grid.size.value(getCount()));
+      if (dragging) return;
+      input.min = String(min);
+      input.max = String(max);
+      input.value = String(getCount());
+    };
+
+    // The dot follows the pointer freely and settles on a stop when let go.
+    const settle = () => {
+      if (!dragging) return;
+      dragging = false;
+      input.step = '1';
+      paint();
+    };
+    input.addEventListener('pointerdown', () => {
+      dragging = true;
+      input.step = 'any';
+    });
+    input.addEventListener('input', () => setCount(input.valueAsNumber));
+    input.addEventListener('change', settle);
+    window.addEventListener('pointerup', settle);
+    window.addEventListener('pointercancel', settle);
+
+    onCountChange(paint);
+    paint();
+  }
+</script>

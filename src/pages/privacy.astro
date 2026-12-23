@@ -1,0 +1,35 @@
+---
+import { siteConfig } from '@/config/site';
+import PageLayout from '@/layouts/PageLayout.astro';
+---
+
+<PageLayout title="Privacy" description={`Privacy policy for ${siteConfig.name}.`}>
+  <article class="wrap page">
+    <div class="page-narrow">
+      <h1 class="page-title">Privacy</h1>
+      <div class="page-copy">
+        <h2 class="page-label">What is collected</h2>
+        <p>
+          The site stores nothing on a server. Two preferences are kept in your own browser and never leave it: the
+          colour mode you chose and the size of photograph you set.
+        </p>
+        <p>
+          If the contact form has been connected to a provider, your name, address and message go to that provider.
+          Nothing else is gathered.
+        </p>
+
+        <h2 class="page-label">How it is used</h2>
+        <p>A message is answered and kept only as long as the conversation needs it.</p>
+
+        <h2 class="page-label">Contact</h2>
+        <p>
+          For anything about your data, write to{' '}
+          <a class="link" href={`mailto:${siteConfig.email}`}>
+            {siteConfig.email}
+          </a>
+          .
+        </p>
+      </div>
+    </div>
+  </article>
+</PageLayout>

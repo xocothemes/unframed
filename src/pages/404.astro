@@ -1,0 +1,20 @@
+---
+import { strings } from '@/config/strings';
+import PageLayout from '@/layouts/PageLayout.astro';
+
+const { notFound } = strings;
+---
+
+<PageLayout title={notFound.title} description={notFound.description} noindex>
+  <div class="wrap page">
+    <div class="page-narrow">
+      <h1 class="page-title">404</h1>
+      <p class="page-copy">{notFound.message}</p>
+      <p class="page-copy">
+        <a class="link" href="/">
+          {notFound.back}
+        </a>
+      </p>
+    </div>
+  </div>
+</PageLayout>

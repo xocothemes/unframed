@@ -1,0 +1,19 @@
+---
+import logo from '@/assets/logo.svg?raw';
+import { siteConfig } from '@/config/site';
+
+/**
+ * The mark from `src/assets/logo.svg` beside the site name. Flat black or
+ * white fills are stripped so the mark takes the text colour in both modes.
+ */
+const svg = logo
+  .replace(/\s*style="\s*fill:\s*(?:#fff(?:fff)?|#000(?:000)?|white|black)\s*;?\s*"/gi, '')
+  .replace(/\s*fill="(?:#fff(?:fff)?|#000(?:000)?|white|black)"/gi, '')
+  .replace(/\s*id="[^"]*"/, '')
+  .replace('<svg', '<svg aria-hidden="true" focusable="false"');
+---
+
+<span class="wordmark">
+  <span class="wordmark-mark" set:html={svg} />
+  <span class="wordmark-name">{siteConfig.name}</span>
+</span>

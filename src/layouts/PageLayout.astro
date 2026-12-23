@@ -1,0 +1,32 @@
+---
+import SiteFooter from '@/components/chrome/SiteFooter.astro';
+import SiteHeader from '@/components/chrome/SiteHeader.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const meta = Astro.props;
+---
+
+<BaseLayout {...meta}>
+  <div class="viewport">
+    <SiteHeader>
+      <slot name="header" />
+    </SiteHeader>
+
+    <main id="content" class="main">
+      <slot />
+    </main>
+
+    <SiteFooter />
+  </div>
+
+  <slot name="after" />
+</BaseLayout>

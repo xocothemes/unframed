@@ -1,0 +1,79 @@
+---
+import Wordmark from '@/components/chrome/Wordmark.astro';
+import { primaryNavigation, siteConfig } from '@/config/site';
+import { strings } from '@/config/strings';
+import { isCurrentPath } from '@/lib/navigation';
+
+/**
+ * The phone menu: a button in the header and a full-screen `<dialog>` whose top
+ * bar sits exactly over it, so the two lines appear to turn into a cross.
+ */
+const path = Astro.url.pathname;
+const links = [{ label: strings.nav.photographs, href: '/' }, ...primaryNavigation];
+---
+
+<button type="button" class="menu-button" aria-haspopup="dialog" data-menu-open>
+  <span class="sr-only">{strings.nav.open}</span>
+  <span class="menu-lines" aria-hidden="true"></span>
+</button>
+
+<dialog class="menu" aria-label={strings.nav.menu} data-menu>
+  <div class="wrap menu-bar">
+    <a class="wordmark-link" href="/" aria-label={strings.nav.home(siteConfig.name)}>
+      <Wordmark />
+    </a>
+    <button type="button" class="menu-button" data-menu-close>
+      <span class="sr-only">{strings.nav.close}</span>
+      <span class="menu-lines menu-lines--cross" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <nav class="wrap menu-nav" aria-label={strings.nav.main}>
+    <ul class="menu-links">
+      {links.map((item) => (
+        <li>
+          <a href={item.href} aria-current={isCurrentPath(path, item.href) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="wrap menu-foot">
+    <ul class="menu-more">
+      <li>
+        <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+      </li>
+      {siteConfig.socials.map((social) => (
+        <li>
+          <a href={social.href} rel="me noopener">
+            {social.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <button type="button" class="menu-theme" data-theme-toggle>
+      {strings.nav.toDark}
+    </button>
+  </div>
+</dialog>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
+
+  if (menu) {
+    document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu.showModal());
+    menu.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
+
+    menu.addEventListener('click', (event) => {
+      const link = (event.target as Element).closest('a');
+      if (!link || link.pathname !== location.pathname || link.protocol === 'mailto:') return;
+      // Already on this page: closing is all there is to do.
+      event.preventDefault();
+      menu.close();
+    });
+
+    window.matchMedia('(min-width: 40rem)').addEventListener('change', ({ matches }) => matches && menu.close());
+  }
+</script>

@@ -1,0 +1,206 @@
+# One entry per photograph, in the order the wall shows them.
+# `src` is relative to this file. `alt` is required; `caption` shows in the viewer.
+- id: red-point
+  src: ./photos/red-point.webp
+  alt: 'A sharp red corner of a building rising to a point against a teal sky.'
+  caption: 'Red point'
+- id: four-silos
+  src: ./photos/four-silos.webp
+  alt: 'Four round silos fading from coral to cream under a pastel sky.'
+  caption: 'Four silos'
+- id: folded-balconies
+  src: ./photos/folded-balconies.webp
+  alt: 'A white building with folded, zigzagging balconies against a deep blue sky.'
+  caption: 'Folded balconies'
+- id: philharmonie
+  src: ./photos/philharmonie.webp
+  alt: 'The curved golden roofline of the Berliner Philharmonie against a pale teal sky.'
+  caption: 'Philharmonie, Berlin'
+- id: green-townhouse
+  src: ./photos/green-townhouse.webp
+  alt: 'A dark green townhouse with white window frames under a pink sky.'
+  caption: 'Townhouse, Copenhagen'
+- id: pink-boxes
+  src: ./photos/pink-boxes.webp
+  alt: 'Pink boxes jutting out of a facade at different depths, beside an empty blue sky.'
+  caption: 'Pink boxes'
+- id: brick-peaks
+  src: ./photos/brick-peaks.webp
+  alt: 'Stepped brown apartment blocks with their corners lined up like a mountain range.'
+  caption: 'Peaks'
+- id: nyhavn
+  src: ./photos/nyhavn.webp
+  alt: 'Three narrow houses in pink, orange and brick red, side by side.'
+  caption: 'Nyhavn, Copenhagen'
+- id: cocoon
+  src: ./photos/cocoon.webp
+  alt: 'A curved glass tower wrapped in a white lattice, fading into a pale sky.'
+  caption: 'Cocoon Tower, Tokyo'
+- id: stacked-timber
+  src: ./photos/stacked-timber.webp
+  alt: 'A yellow timber tower made of three offset blocks against a violet sky.'
+  caption: 'Stacked'
+- id: dark-waves
+  src: ./photos/dark-waves.webp
+  alt: 'Dark, striped, wave-like roofs overlapping beneath a pink sky.'
+  caption: 'Waves'
+- id: white-offices
+  src: ./photos/white-offices.webp
+  alt: 'White office facades filling the frame, with one small red object on a ledge.'
+  caption: 'White offices'
+- id: two-chimneys
+  src: ./photos/two-chimneys.webp
+  alt: 'Two white industrial chimneys with black tops against a lilac sky.'
+  caption: 'Two chimneys'
+- id: silver-discs
+  src: ./photos/silver-discs.webp
+  alt: 'A curved facade covered in rows of silver discs on blue.'
+  caption: 'Selfridges, Birmingham'
+- id: pink-corner
+  src: ./photos/pink-corner.webp
+  alt: 'The corner of a bright pink apartment building with rows of white windows.'
+  caption: 'Pink corner'
+- id: yellow-silos
+  src: ./photos/yellow-silos.webp
+  alt: 'Four yellow silos joined by a walkway, below a wide blue-green sky.'
+  caption: 'Yellow silos'
+- id: lantern-house
+  src: ./photos/lantern-house.webp
+  alt: 'A narrow red restaurant hung with paper lanterns, one cloud above it in a coral sky.'
+  caption: 'Lanterns, Tokyo'
+- id: concrete-slope
+  src: ./photos/concrete-slope.webp
+  alt: 'A sloping concrete building with dark windows cut into it, seen from below.'
+  caption: 'Slope'
+- id: long-curve
+  src: ./photos/long-curve.webp
+  alt: 'A curved facade with pink and red shutters sweeping down across a grey sky.'
+  caption: 'Long curve'
+- id: painted-stripes
+  src: ./photos/painted-stripes.webp
+  alt: 'Two drainpipes on a concrete wall painted with pink and turquoise stripes.'
+  caption: 'Stripes'
+- id: corner-pub
+  src: ./photos/corner-pub.webp
+  alt: 'A Victorian corner building with a red awning, under a turquoise and yellow sky.'
+  caption: 'Corner house, London'
+- id: st-pauls
+  src: ./photos/st-pauls.webp
+  alt: "The dome of St Paul's Cathedral against a pink sky."
+  caption: "St Paul's, London"
+- id: terraces
+  src: ./photos/terraces.webp
+  alt: 'Dark terraces stepping down diagonally across a turquoise sky.'
+  caption: 'Terraces'
+- id: red-legs
+  src: ./photos/red-legs.webp
+  alt: 'White industrial tanks on red legs against a sky going from navy to orange.'
+  caption: 'Red legs'
+- id: brown-levels
+  src: ./photos/brown-levels.webp
+  alt: 'Two brown car park wings meeting in a V below an empty sky.'
+  caption: 'Two wings'
+- id: white-block
+  src: ./photos/white-block.webp
+  alt: 'A tall white building with arched windows, two trees at its base and one pink cloud.'
+  caption: 'White block, Tokyo'
+- id: balcony-grid
+  src: ./photos/balcony-grid.webp
+  alt: 'A facade of red and white balconies repeating across the whole frame.'
+  caption: 'Balconies'
+- id: lighthouse
+  src: ./photos/lighthouse.webp
+  alt: 'A slim white tower with a round opening at the top against a yellow and orange sky.'
+  caption: 'Round window'
+- id: spiral
+  src: ./photos/spiral.webp
+  alt: 'A white spiral building narrowing as it rises into a dark teal sky.'
+  caption: 'Spiral'
+- id: red-stack
+  src: ./photos/red-stack.webp
+  alt: 'Red balconies stacked at angles in a jagged tower against a teal sky.'
+  caption: 'Red stack'
+- id: blue-seams
+  src: ./photos/blue-seams.webp
+  alt: 'Pale concrete planes split by seams of blue glass.'
+  caption: 'Blue seams'
+- id: half-timbered
+  src: ./photos/half-timbered.webp
+  alt: 'A half-timbered black and white pub with a steep gable, under a pink and blue sky.'
+  caption: 'The George, London'
+- id: concrete-gate
+  src: ./photos/concrete-gate.webp
+  alt: 'Two rows of tall concrete walls facing each other across a strip of sky.'
+  caption: 'Gate'
+- id: pink-arcade
+  src: ./photos/pink-arcade.webp
+  alt: 'A corner of open galleries edged in pink and blue against a pale sky.'
+  caption: 'Arcade'
+- id: yellow-balconies
+  src: ./photos/yellow-balconies.webp
+  alt: 'Yellow balconies climbing the corner of a dark brick building.'
+  caption: 'Yellow balconies'
+- id: stepped-tower
+  src: ./photos/stepped-tower.webp
+  alt: 'A stepped beige tower topped by a red and white mast against a blue sky.'
+  caption: 'Yoyogi, Tokyo'
+- id: white-canyon
+  src: ./photos/white-canyon.webp
+  alt: 'Looking straight up between white towers with scattered windows.'
+  caption: 'Looking up, white'
+- id: red-walls
+  src: ./photos/red-walls.webp
+  alt: 'Red walls folding inwards below a pale blue roofline.'
+  caption: 'Red walls'
+- id: grid-blocks
+  src: ./photos/grid-blocks.webp
+  alt: 'Three gridded office blocks overlapping under a peach sky.'
+  caption: 'Three blocks'
+- id: round-tower
+  src: ./photos/round-tower.webp
+  alt: 'A round dark tower with turquoise blinds behind its windows.'
+  caption: 'Round tower, Copenhagen'
+- id: green-canyon
+  src: ./photos/green-canyon.webp
+  alt: 'Looking straight up between dark towers at a green sky.'
+  caption: 'Looking up, green'
+- id: red-sign
+  src: ./photos/red-sign.webp
+  alt: 'A blank red sign on a long grey warehouse under a very large sky.'
+  caption: 'Red sign'
+- id: glass-peaks
+  src: ./photos/glass-peaks.webp
+  alt: 'Three sharp glass peaks folded like paper against a turquoise sky.'
+  caption: 'Glass peaks'
+- id: colour-grid
+  src: ./photos/colour-grid.webp
+  alt: 'A tower with columns shading from yellow down to red.'
+  caption: 'Yellow to red'
+- id: ivy-pub
+  src: ./photos/ivy-pub.webp
+  alt: 'A pub completely covered in ivy above a purple shopfront.'
+  caption: 'The Atlas, London'
+- id: mirrored-towers
+  src: ./photos/mirrored-towers.webp
+  alt: 'Two curved glass towers facing each other like a reflection.'
+  caption: 'Mirrored'
+- id: striped-drum
+  src: ./photos/striped-drum.webp
+  alt: 'A round car park tower banded in black and white.'
+  caption: 'Drum'
+- id: bridge-cables
+  src: ./photos/bridge-cables.webp
+  alt: 'White bridge pylons and cables crossing a pale sky, seen from below.'
+  caption: 'Cables'
+- id: yellow-tower
+  src: ./photos/yellow-tower.webp
+  alt: 'A yellow tower with a rounded metal roof against a blue sky.'
+  caption: 'Yellow tower'
+- id: curved-stairs
+  src: ./photos/curved-stairs.webp
+  alt: 'Curved concrete balconies stacked in two columns against a dark blue sky.'
+  caption: 'Curves'
+- id: zigzag-ramps
+  src: ./photos/zigzag-ramps.webp
+  alt: 'Grey ramps zigzagging across a pale green sky.'
+  caption: 'Ramps'

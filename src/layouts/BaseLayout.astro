@@ -1,0 +1,153 @@
+---
+import { siteConfig } from '@/config/site';
+import { strings } from '@/config/strings';
+import { websiteSchema } from '@/lib/schema';
+import '@/styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** A path in `public/`. */
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title = siteConfig.title,
+  description = siteConfig.description,
+  image = siteConfig.socialImage,
+  imageAlt = `${siteConfig.name} — ${siteConfig.tagline}`,
+  noindex = false,
+  structuredData,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, siteConfig.siteUrl).toString();
+const defaultColorMode = siteConfig.defaultColorMode;
+const initialTheme = defaultColorMode === 'dark' ? 'dark' : 'light';
+const themeColors = siteConfig.themeColor;
+const themeLabels = { light: strings.nav.toDark, dark: strings.nav.toLight };
+const absoluteImage = new URL(image, siteConfig.siteUrl).toString();
+const pageTitle = title === siteConfig.title ? title : `${title} | ${siteConfig.name}`;
+const schema = structuredData ?? websiteSchema();
+const gridTiers = siteConfig.grid.tiers;
+const rememberColumns = siteConfig.grid.remember;
+---
+
+<!doctype html>
+<html lang={siteConfig.language} data-theme={initialTheme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link
+      rel="preload"
+      href="/fonts/overused-grotesk/OverusedGrotesk-Variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={themeColors[initialTheme]} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:locale" content={siteConfig.locale} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absoluteImage} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <script is:inline define:vars={{ defaultColorMode, themeColors, themeLabels, gridTiers, rememberColumns }}>
+      (() => {
+        const root = document.documentElement;
+        root.classList.add('js');
+
+        const themeKey = 'unframed-color-mode';
+        const themePreference = window.matchMedia('(prefers-color-scheme: dark)');
+        const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+        const read = (key) => {
+          try {
+            return localStorage.getItem(key);
+          } catch {
+            return null;
+          }
+        };
+        let storedTheme = read(themeKey);
+
+        const updateThemeButtons = (theme) => {
+          document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+            button.textContent = themeLabels[theme];
+          });
+        };
+
+        const setTheme = (theme, persist = false) => {
+          root.dataset.theme = theme;
+          themeColorMeta?.setAttribute('content', themeColors[theme]);
+          if (persist) {
+            storedTheme = theme;
+            try {
+              localStorage.setItem(themeKey, theme);
+            } catch {}
+          }
+          updateThemeButtons(theme);
+        };
+
+        const preferredTheme =
+          storedTheme === 'light' || storedTheme === 'dark'
+            ? storedTheme
+            : defaultColorMode === 'system'
+              ? themePreference.matches
+                ? 'dark'
+                : 'light'
+              : defaultColorMode;
+
+        setTheme(preferredTheme);
+
+        themePreference.addEventListener('change', (event) => {
+          if (defaultColorMode !== 'system') return;
+          if (storedTheme === 'light' || storedTheme === 'dark') return;
+          setTheme(event.matches ? 'dark' : 'light');
+        });
+
+        /* Applied before paint so a remembered count never shows the default
+           first. `src/lib/columns.ts` owns it from here. */
+        const at = gridTiers.reduce((match, tier, index) => (window.innerWidth >= tier.minWidth ? index : match), 0);
+        const { min, max, initial } = gridTiers[at];
+        let columns = initial;
+        if (rememberColumns) {
+          try {
+            columns = Number(JSON.parse(read('unframed-columns') || '{}')[at]) || initial;
+          } catch {}
+        }
+        root.style.setProperty('--cols', String(Math.min(Math.max(columns, min), max)));
+
+        window.addEventListener('DOMContentLoaded', () => {
+          updateThemeButtons(root.dataset.theme || preferredTheme);
+          document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+            button.addEventListener('click', () => {
+              setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
+            });
+          });
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">
+      {strings.skipToContent}
+    </a>
+    <slot />
+  </body>
+</html>

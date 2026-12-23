@@ -1,0 +1,25 @@
+---
+import Lightbox from '@/components/photos/Lightbox.astro';
+import PhotoGrid from '@/components/photos/PhotoGrid.astro';
+import SizeControl from '@/components/photos/SizeControl.astro';
+import { siteConfig } from '@/config/site';
+import { strings } from '@/config/strings';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { getPhotos } from '@/lib/photos';
+
+const photos = await getPhotos();
+---
+
+<PageLayout>
+  {photos.length > 0 && <SizeControl slot="header" />}
+
+  <h1 class="sr-only">
+    {siteConfig.name} — {siteConfig.tagline}
+  </h1>
+
+  <section class="wrap wall-section" aria-label={strings.grid.label}>
+    <PhotoGrid photos={photos} />
+  </section>
+
+  <Lightbox slot="after" />
+</PageLayout>

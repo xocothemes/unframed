@@ -1,0 +1,370 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { siteConfig } from '@/config/site';
+import { strings } from '@/config/strings';
+import { getPlaceholder, type Photo } from '@/lib/photos';
+
+/**
+ * The wall. Without JavaScript it is a CSS multi-column layout. The script
+ * deals the photographs into columns of its own, shortest column first, then
+ * scales each column a few percent so every column ends on the same line.
+ */
+interface Props {
+  photos: Photo[];
+}
+
+const { photos } = Astro.props;
+const tiers = siteConfig.grid.tiers;
+
+const sizes = [...tiers]
+  .reverse()
+  .map((tier) =>
+    tier.minWidth
+      ? `(min-width: ${tier.minWidth}px) ${Math.ceil(100 / tier.initial)}vw`
+      : `${Math.ceil(100 / tier.initial)}vw`,
+  )
+  .join(', ');
+
+const defaults = tiers
+  .map((tier) =>
+    tier.minWidth
+      ? `@media (min-width: ${tier.minWidth}px) { :root { --cols-default: ${tier.initial}; } }`
+      : `:root { --cols-default: ${tier.initial}; }`,
+  )
+  .join('\n');
+
+const eagerCount = tiers[tiers.length - 1].initial * 2;
+
+const tiles = await Promise.all(
+  photos.map(async (photo) => {
+    const { src } = photo.data;
+    const cap = Math.min(src.width, 2400);
+    const [full, placeholder] = await Promise.all([
+      getImage({
+        src,
+        width: cap,
+        widths: [...[800, 1200, 1600].filter((width) => width < cap), cap],
+        sizes: '100vw',
+        format: 'webp',
+      }),
+      getPlaceholder(photo),
+    ]);
+    return { photo, full, placeholder };
+  }),
+);
+---
+
+<style set:html={defaults}></style>
+
+{photos.length ? (
+  <div class="wall" data-wall>
+    {tiles.map(({ photo, full, placeholder }, index) => (
+      <a
+        class="tile"
+        href={full.src}
+        style={{
+          '--ratio': `${photo.data.src.width} / ${photo.data.src.height}`,
+          background: placeholder,
+        }}
+        data-photo={photo.id}
+        data-index={index}
+        data-srcset={full.srcSet.attribute}
+        data-caption={photo.data.caption}
+      >
+        <Image
+          src={photo.data.src}
+          alt={photo.data.alt}
+          widths={[320, 480, 640, 960, 1280, 1600, 2000]}
+          sizes={sizes}
+          loading={index < eagerCount ? 'eager' : 'lazy'}
+          fetchpriority={index < 2 ? 'high' : undefined}
+          decoding="async"
+        />
+      </a>
+    ))}
+  </div>
+) : (
+  <p class="wall-empty">{strings.grid.empty}</p>
+)}
+
+<script>
+  import { getCount, onCountChange, setCount, type ColumnChange } from '@/lib/columns';
+  import { balance, deal, type Column } from '@/lib/masonry';
+
+  const wall = document.querySelector<HTMLElement>('[data-wall]');
+
+  if (wall) {
+    const tiles = [...wall.querySelectorAll<HTMLElement>('.tile')];
+    const images = tiles.map((tile) => tile.querySelector('img')!);
+    const ratios = tiles.map((tile) => {
+      const [width, height] = tile.style.getPropertyValue('--ratio').split('/').map(Number);
+      return height / width || 1;
+    });
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const duration = 480;
+    const easing = 'cubic-bezier(0.3, 0, 0.1, 1)';
+
+    let columns: Column[] = [];
+    let elements: HTMLElement[] = [];
+    let zoom: Animation | undefined;
+
+    const build = (count: number) => {
+      wall.style.setProperty('--grid-cols', String(count));
+      columns = deal(ratios, count);
+      const previous = elements;
+      elements = columns.map((column) => {
+        const element = document.createElement('div');
+        element.className = 'wall-column';
+        element.append(...column.items.map((index) => tiles[index]));
+        return element;
+      });
+      previous.forEach((element) => element.remove());
+      wall.append(...elements);
+      wall.classList.add('is-columned');
+      wall.classList.toggle('is-single', count === 1);
+    };
+
+    const fit = () => {
+      const width = elements[0]?.offsetWidth;
+      if (!width) return;
+      const gap = Number.parseFloat(getComputedStyle(elements[0]).rowGap) || 0;
+      balance(columns, width, gap).forEach((scale, n) => {
+        columns[n].items.forEach((index) => {
+          tiles[index].style.setProperty('--tile-ratio', `1 / ${ratios[index] * scale}`);
+          // Rounded up, so a few pixels of resize do not make the browser choose again.
+          images[index].sizes = `${Math.ceil((width * Math.max(scale, 1)) / 40) * 40}px`;
+        });
+      });
+    };
+
+    /* ---- Changing the size ------------------------------------------------ */
+
+    const visible = () =>
+      tiles
+        .map((tile, index) => ({ tile, index, box: tile.getBoundingClientRect() }))
+        .filter(({ box }) => box.bottom > 0 && box.top < window.innerHeight);
+
+    type Seen = ReturnType<typeof visible>;
+
+    /*
+     * The photograph the zoom holds on to: near the focus, and landing at about
+     * the same place across the page, so the wall scales rather than slides.
+     */
+    const pickAnchor = (seen: Seen, count: number, focus?: ColumnChange['focus']) => {
+      const width = wall.offsetWidth;
+      const next = deal(ratios, count);
+      const x = focus?.x ?? window.innerWidth / 2;
+      const y = focus?.y ?? window.innerHeight * 0.4;
+      const cost = ({ index, box }: Seen[number]) => {
+        const column = next.findIndex(({ items }) => items.includes(index));
+        const middle = box.left + box.width / 2;
+        const travel = Math.abs(((column + 0.5) / count) * width - middle);
+        return travel + 0.4 * Math.hypot(middle - x, box.top + box.height / 2 - y);
+      };
+      return seen.reduce((best, item) => (cost(item) < cost(best) ? item : best));
+    };
+
+    /** A still of the wall as it looks now, to fade out over the new one. */
+    const makeGhost = (seen: Seen) => {
+      const ghost = document.createElement('div');
+      const stage = document.createElement('div');
+      ghost.className = 'wall-ghost';
+      stage.className = 'wall-ghost-stage';
+      ghost.setAttribute('aria-hidden', 'true');
+      seen.forEach(({ tile, index, box }) => {
+        if (!tile.classList.contains('is-in')) return;
+        const copy = document.createElement('div');
+        copy.style.cssText = `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px`;
+        copy.style.background = tile.style.background;
+        if (images[index].complete && images[index].currentSrc) {
+          const image = new Image();
+          image.decoding = 'sync';
+          image.src = images[index].currentSrc;
+          copy.append(image);
+        }
+        stage.append(copy);
+      });
+      ghost.append(stage);
+      return { ghost, stage };
+    };
+
+    const change = ({ count, animate, focus }: ColumnChange) => {
+      const seen = visible();
+      const origin = wall.getBoundingClientRect();
+      const atTop = !focus && window.scrollY < 8;
+      const anchor = seen.length
+        ? atTop
+          ? (seen.find(({ index }) => index === 0) ?? seen[0])
+          : pickAnchor(seen, count, focus)
+        : undefined;
+      const moving = animate && !reduced.matches && anchor;
+      const still = moving ? makeGhost(seen) : undefined;
+
+      zoom?.cancel();
+      wall.style.transform = '';
+      build(count);
+      fit();
+      if (!anchor) return;
+
+      if (!atTop) {
+        window.scrollBy({
+          top: anchor.tile.getBoundingClientRect().top - anchor.box.top,
+          behavior: 'instant',
+        });
+      }
+
+      // Whatever the change brings on screen belongs to the zoom, not to the scroll reveal.
+      visible().forEach(({ tile }) => tile.classList.add('is-in', 'is-still'));
+      if (!still) return;
+
+      const from = anchor.box;
+      const to = anchor.tile.getBoundingClientRect();
+      const box = wall.getBoundingClientRect();
+      const scale = to.width / from.width;
+      const x = to.left - from.left;
+      const y = to.top - from.top;
+      const { ghost, stage } = still;
+
+      const parent = wall.parentElement!;
+      const frame = parent.getBoundingClientRect();
+      ghost.style.left = `${-frame.left}px`;
+      ghost.style.top = `${-frame.top}px`;
+      ghost.style.height = `${Math.min(window.innerHeight, Math.max(origin.bottom, box.bottom))}px`;
+      parent.querySelectorAll('.wall-ghost').forEach((old, n, all) => {
+        if (n < all.length - 1) old.remove();
+      });
+      parent.append(ghost);
+
+      stage.style.transformOrigin = `${from.left}px ${from.top}px`;
+      stage.animate([{ transform: 'none' }, { transform: `translate(${x}px, ${y}px) scale(${scale})` }], {
+        duration,
+        easing,
+        fill: 'forwards',
+      });
+      ghost
+        .animate([{ opacity: 1 }, { opacity: 0 }], { duration: duration * 0.75, easing: 'ease-in-out' })
+        .finished.catch(() => {})
+        .then(() => ghost.remove());
+
+      wall.style.transformOrigin = `${to.left - box.left}px ${to.top - box.top}px`;
+      zoom = wall.animate([{ transform: `translate(${-x}px, ${-y}px) scale(${1 / scale})` }, { transform: 'none' }], {
+        duration,
+        easing,
+      });
+    };
+
+    build(getCount());
+    fit();
+    onCountChange(change);
+
+    /* ---- Pinching --------------------------------------------------------- */
+
+    const spread = ({ touches: [a, b] }: TouchEvent) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    let pinch: { start: number; x: number; y: number } | undefined;
+
+    wall.addEventListener(
+      'touchstart',
+      (event) => {
+        if (event.touches.length !== 2) return;
+        const [a, b] = event.touches;
+        pinch = {
+          start: spread(event),
+          x: (a.clientX + b.clientX) / 2,
+          y: (a.clientY + b.clientY) / 2,
+        };
+      },
+      { passive: true },
+    );
+
+    wall.addEventListener(
+      'touchmove',
+      (event) => {
+        if (!pinch || event.touches.length !== 2) return;
+        if (event.cancelable) event.preventDefault();
+
+        const by = spread(event) / pinch.start;
+        const step = by > 1.25 ? -1 : by < 0.8 ? 1 : 0;
+
+        if (step && setCount(getCount() + step, pinch)) {
+          pinch.start = spread(event);
+          return;
+        }
+        if (reduced.matches || zoom?.playState === 'running') return;
+
+        // Between steps the wall gives a little under the fingers.
+        const { left, top } = wall.getBoundingClientRect();
+        if (!wall.style.transform) {
+          wall.style.transformOrigin = `${pinch.x - left}px ${pinch.y - top}px`;
+        }
+        wall.style.transform = `scale(${1 + Math.min(Math.max(by - 1, -0.3), 0.3) * 0.5})`;
+      },
+      { passive: false },
+    );
+
+    const release = (event: TouchEvent) => {
+      if (!pinch || event.touches.length > 1) return;
+      pinch = undefined;
+      const { transform } = wall.style;
+      if (!transform) return;
+      wall.style.transform = '';
+      zoom = wall.animate([{ transform }, { transform: 'none' }], { duration: 260, easing });
+    };
+    wall.addEventListener('touchend', release);
+    wall.addEventListener('touchcancel', release);
+
+    /* ---- Resizing and loading ---------------------------------------------- */
+
+    let queued = false;
+    window.addEventListener(
+      'resize',
+      () => {
+        if (queued) return;
+        queued = true;
+        window.requestAnimationFrame(() => {
+          queued = false;
+          fit();
+        });
+      },
+      { passive: true },
+    );
+
+    images.forEach((image) => {
+      if (image.complete) return;
+      image.classList.add('is-loading');
+      const done = () => image.classList.remove('is-loading');
+      image.addEventListener('load', done, { once: true });
+      image.addEventListener('error', done, { once: true });
+    });
+
+    /* Reveals in reading order: each batch is sorted by position on screen, not by DOM order. */
+    let pending: HTMLElement[] = [];
+    let frame = 0;
+
+    const flush = () => {
+      frame = 0;
+      pending
+        .map((tile) => ({ tile, box: tile.getBoundingClientRect() }))
+        .sort((a, b) => Math.round(a.box.top - b.box.top) || a.box.left - b.box.left)
+        .forEach(({ tile }, order) => {
+          tile.style.setProperty('--reveal-delay', `${Math.min(order, 12) * 45}ms`);
+          tile.classList.add('is-in');
+        });
+      pending = [];
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const tile = entry.target as HTMLElement;
+          observer.unobserve(tile);
+          pending.push(tile);
+        });
+        if (pending.length && !frame) frame = window.requestAnimationFrame(flush);
+      },
+      { rootMargin: '0px 0px -4% 0px' },
+    );
+
+    tiles.forEach((tile) => observer.observe(tile));
+  }
+</script>
